@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeQuest - Gamified Learning</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: white;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 2rem;
+    }
+
+    section {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 2rem;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    #xp-bar {
+      width: 100%;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      margin: 1rem 0;
+    }
+
+    #xp-fill {
+      height: 100%;
+      background: gold;
+      width: 0%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    #startBtn {
+      background: #ff6b6b;
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    #startBtn:hover {
+      background: #ff5252;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #question {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      margin: 0.5rem 0;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .option:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .option.correct {
+      background: rgba(76, 175, 80, 0.3);
+      border-color: #4caf50;
+    }
+
+    .option.incorrect {
+      background: rgba(244, 67, 54, 0.3);
+      border-color: #f44336;
+    }
+
+    #nextBtn {
+      background: #4caf50;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 CodeQuest</h1>
+    <p>Learn coding by playing challenges!</p>
+  </header>
+
+  <main>
+    <section id="player-stats">
+      <h2>Your Stats</h2>
+      <p id="xp">XP: 0</p>
+      <div id="xp-bar"><div id="xp-fill"></div></div>
+      <p id="level">Level: 1</p>
+      <p id="streak">Streak: 0 days</p>
+      <p id="badges">Badges: None</p>
+    </section>
+
+    <section id="challenge">
+      <h2>Today's Challenge</h2>
+      <button id="startBtn">Start Challenge</button>
+      <div id="quiz-area" class="hidden">
+        <p id="question"></p>
+        <div id="options"></div>
+        <button id="nextBtn" class="hidden">Next Question</button>
+      </div>
+    </section>
+
+    <section id="leaderboard">
+      <h2>Leaderboard</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>XP</th><th>Level</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>CodeMaster</td><td>2500</td><td>5</td></tr>
+          <tr><td>JSNinja</td><td>1800</td><td>4</td></tr>
+          <tr><td>PythonPro</td><td>1200</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    let gameState = {
+      xp: 0,
+      level: 1,
+      streak: 0,
+      badges: [],
+      currentQuestion: 0,
+      score: 0
+    };
+
+    const questions = [
+      {
+        question: "What does HTML stand for?",
+        options: [
+          "Hyper Text Markup Language",
+          "High Tech Modern Language", 
+          "Home Tool Markup Language",
+          "Hyperlink and Text Markup Language"
+        ],
+        correct: 0,
+        xp: 50
+      },
+      {
+        question: "Which CSS property is used to change the text color?",
+        options: ["font-color", "text-color", "color", "foreground-color"],
+        correct: 2,
+        xp: 50
+      },
+      {
+        question: "What is the correct way to declare a JavaScript variable?",
+        options: ["var myVar;", "variable myVar;", "declare myVar;", "v myVar;"],
+        correct: 0,
+        xp: 60
+      },
+      {
+        question: "Which HTML tag is used to create a hyperlink?",
+        options: ["<link>", "<a>", "<href>", "<url>"],
+        correct: 1,
+        xp: 40
+      },
+      {
+        question: "What does CSS stand for?",
+        options: [
+          "Computer Style Sheets",
+          "Cascading Style Sheets",
+          "Creative Style Sheets", 
+          "Colorful Style Sheets"
+        ],
+        correct: 1,
+        xp: 50
+      }
+    ];
+
+    const startBtn = document.getElementById('startBtn');
+    const quizArea = document.getElementById('quiz-area');
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const xpEl = document.getElementById('xp');
+    const xpFill = document.getElementById('xp-fill');
+    const levelEl = document.getElementById('level');
+
+    function updateStats() {
+      xpEl.textContent = 'XP: ' + gameState.xp;
+      levelEl.textContent = 'Level: ' + gameState.level;
+      const xpProgress = (gameState.xp % 200) / 200 * 100;
+      xpFill.style.width = xpProgress + '%';
+    }
+
+    startBtn.addEventListener('click', function() {
+      startBtn.style.display = 'none';
+      quizArea.classList.remove('hidden');
+      gameState.currentQuestion = 0;
+      gameState.score = 0;
+      showQuestion();
+    });
+
+    function showQuestion() {
+      if (gameState.currentQuestion >= questions.length) {
+        endQuiz();
+        return;
+      }
+
+      const question = questions[gameState.currentQuestion];
+      questionEl.textContent = question.question;
+      
+      optionsEl.innerHTML = '';
+      for (let i = 0; i < question.options.length; i++) {
+        const optionEl = document.createElement('div');
+        optionEl.classList.add('option');
+        optionEl.textContent = question.options[i];
+        optionEl.onclick = function() {
+          selectAnswer(i);
+        };
+        optionsEl.appendChild(optionEl);
+      }
+
+      nextBtn.classList.add('hidden');
+    }
+
+    function selectAnswer(selectedIndex) {
+      const question = questions[gameState.currentQuestion];
+      const options = document.querySelectorAll('.option');
+      
+      for (let i = 0; i < options.length; i++) {
+        options[i].style.pointerEvents = 'none';
+      }
+
+      if (selectedIndex === question.correct) {
+        options[selectedIndex].classList.add('correct');
+        gameState.score++;
+        gameState.xp += question.xp;
+        checkLevelUp();
+      } else {
+        options[selectedIndex].classList.add('incorrect');
+        options[question.correct].classList.add('correct');
+      }
+
+      updateStats();
+      nextBtn.classList.remove('hidden');
+    }
+
+    nextBtn.addEventListener('click', function() {
+      gameState.currentQuestion++;
+      showQuestion();
+    });
+
+    function checkLevelUp() {
+      const newLevel = Math.floor(gameState.xp / 200) + 1;
+      if (newLevel > gameState.level) {
+        gameState.level = newLevel;
+        alert('Level Up! You are now Level ' + gameState.level + '!');
+      }
+    }
+
+    function endQuiz() {
+      const percentage = Math.round((gameState.score / questions.length) * 100);
+      let message = 'Challenge Complete! Score: ' + gameState.score + '/' + questions.length + ' (' + percentage + '%)';
+      
+      if (percentage >= 80) {
+        message += '\nExcellent work!';
+        gameState.streak++;
+      } else if (percentage >= 60) {
+        message += '\nGood job!';
+        gameState.streak++;
+      } else {
+        message += '\nKeep practicing!';
+        gameState.streak = 0;
+      }
+
+      questionEl.innerHTML = message.replace(/\n/g, '<br>');
+      optionsEl.innerHTML = '';
+      nextBtn.style.display = 'none';
+      
+      setTimeout(function() {
+        startBtn.textContent = 'Start New Challenge';
+        startBtn.style.display = 'block';
+        quizArea.classList.add('hidden');
+      }, 3000);
+
+      updateStats();
+    }
+
+    updateStats();
+  </script>
+</body>
+</html>
